@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>♡ ふわふわ ToDo ♡</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500&display=swap');
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Kiwi Maru", "Yu Gothic", sans-serif;
+    background: linear-gradient(135deg, #fff0f5, #e8f7ff, #fff8df);
+    color: #66566d;
+    padding: 30px 15px;
+}
+
+.container {
+    max-width: 520px;
+    margin: auto;
+}
+
+/* ヘッダー */
+header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.logo {
+    font-size: 42px;
+    margin-bottom: 5px;
+}
+
+h1 {
+    color: #ff83a8;
+    font-size: 30px;
+    margin: 5px 0;
+    text-shadow: 2px 2px #ffffff;
+}
+
+.subtitle {
+    color: #a995b6;
+    font-size: 13px;
+}
+
+/* カード共通 */
+.card {
+    background: rgba(255,255,255,0.88);
+    border-radius: 22px;
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 6px 18px rgba(190, 155, 200, 0.15);
+    border: 2px solid white;
+}
+
+/* 入力欄 */
+.input-area {
+    display: flex;
+    gap: 8px;
+}
+
+input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    padding: 13px;
+    border: 2px solid #f7d5e3;
+    border-radius: 15px;
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+    background: #fffafd;
+}
+
+input[type="text"]:focus {
+    border-color: #ff9cbd;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.04);
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid #a8dfff;
+    outline-offset: 3px;
+}
+
+.add-button {
+    background: #ff9fbd;
+    color: white;
+    border-radius: 15px;
+    padding: 0 20px;
+    font-weight: bold;
+}
+
+/* タスク */
+.section-title {
+    font-size: 17px;
+    margin: 0 0 15px;
+    color: #e58aaf;
+}
+
+.task-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.task-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff7fb;
+    border: 1px solid #f8dfeb;
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 9px;
+    animation: appear 0.25s ease;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.task-item input {
+    width: 19px;
+    height: 19px;
+    accent-color: #ff91b5;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.task-text {
+    flex: 1;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+}
+
+.task-item.completed .task-text {
+    color: #c5b8c9;
+    text-decoration: line-through;
+}
+
+.delete-button {
+    background: #ffe1e8;
+    color: #e58ba4;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 12px;
+}
+
+.empty-message {
+    text-align: center;
+    color: #c1aec5;
+    padding: 20px 0;
+    font-size: 14px;
+}
+
+/* ステータス */
+.character {
+    text-align: center;
+    font-size: 55px;
+    margin-bottom: 5px;
+}
+
+.character-message {
+    text-align: center;
+    font-size: 14px;
+    color: #b27d9b;
+    margin-bottom: 15px;
+    min-height: 24px;
+}
+
+.level-area {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 8px;
+    color: #987b9e;
+}
+
+.xp-bar {
+    height: 14px;
+    background: #f5e4f2;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.xp-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff9fbd, #c6a6ff, #9edcff);
+    border-radius: 20px;
+    transition: width 0.5s;
+}
+
+/* 統計 */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.stat-box {
+    background: #fff5fa;
+    border-radius: 15px;
+    padding: 13px 5px;
+    text-align: center;
+}
+
+.stat-number {
+    font-size: 23px;
+    font-weight: bold;
+    color: #ed91b4;
+}
+
+.stat-label {
+    font-size: 11px;
+    color: #b49eb8;
+}
+
+/* ミッション */
+.mission-box {
+    background: linear-gradient(120deg, #fff0f6, #eff8ff);
+    border-radius: 17px;
+    padding: 15px;
+    text-align: center;
+}
+
+.mission-title {
+    font-size: 15px;
+    color: #dc8cb2;
+    font-weight: bold;
+}
+
+.mission-text {
+    font-size: 13px;
+    margin: 10px 0;
+}
+
+.mission-button {
+    background: #c5b1f7;
+    color: white;
+    padding: 9px 17px;
+    border-radius: 12px;
+    font-size: 12px;
+}
+
+/* 実績 */
+.achievement-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.achievement {
+    padding: 12px;
+    border-radius: 14px;
+    background: #f5f0f6;
+    color: #c3b8c7;
+    text-align: center;
+    font-size: 12px;
+    border: 1px solid #eee4f0;
+}
+
+.achievement.unlocked {
+    background: #fff0f6;
+    color: #df83a8;
+    border-color: #ffd0e2;
+}
+
+.achievement-icon {
+    font-size: 25px;
+    display: block;
+    margin-bottom: 5px;
+}
+
+/* 画面演出 */
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 235, 246, 0.94);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    padding: 20px;
+}
+
+.overlay.show {
+    display: flex;
+    animation: fadeIn 0.3s;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.popup {
+    background: white;
+    padding: 30px 22px;
+    border-radius: 28px;
+    text-align: center;
+    max-width: 380px;
+    width: 100%;
+    box-shadow: 0 10px 35px rgba(220, 150, 190, 0.3);
+    border: 3px solid #ffe0ed;
+    animation: pop 0.4s;
+}
+
+@keyframes pop {
+    0% { transform: scale(0.7); }
+    70% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.popup-icon {
+    font-size: 65px;
+}
+
+.popup h2 {
+    color: #f08caf;
+    margin: 10px 0;
+}
+
+.popup p {
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.close-button {
+    background: #ff9fbd;
+    color: white;
+    padding: 11px 25px;
+    border-radius: 15px;
+    margin-top: 12px;
+}
+
+/* フッター */
+footer {
+    text-align: center;
+    font-size: 11px;
+    color: #c5aebf;
+    padding: 10px;
+}
+
+@media (max-width: 400px) {
+    h1 {
+        font-size: 25px;
+    }
+
+    .add-button {
+        padding: 0 13px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div class="logo">🌷 🧸 🌷</div>
+        <h1>ふわふわ ToDo</h1>
+        <div class="subtitle">今日も少しずつがんばろう ♡</div>
+    </header>
+
+    <!-- キャラクターと経験値 -->
+    <div class="card">
+        <div class="character" id="character">🐰</div>
+        <div class="character-message" id="characterMessage">
+            今日もいっしょにがんばろう！
+        </div>
+
+        <div class="level-area">
+            <span id="levelText">LEVEL 1</span>
+            <span id="xpText">0 / 100 XP</span>
+        </div>
+
+        <div class="xp-bar">
+            <div class="xp-fill" id="xpFill"></div>
+        </div>
+    </div>
+
+    <!-- 入力 -->
+    <div class="card">
+        <div class="input-area">
+            <input
+                type="text"
+                id="taskInput"
+                placeholder="やることを入力..."
+                maxlength="100"
+            >
+            <button class="add-button" id="addButton">＋ 追加</button>
+        </div>
+    </div>
+
+    <!-- タスク一覧 -->
+    <div class="card">
+        <h2 class="section-title">♡ やることリスト</h2>
+        <ul class="task-list" id="taskList"></ul>
+        <div class="empty-message" id="emptyMessage">
+            まだタスクがないよ！<br>
+            新しいことを追加してみよう 🌸
+        </div>
+    </div>
+
+    <!-- 統計 -->
+    <div class="card">
+        <h2 class="section-title">✧ 今日の記録</h2>
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-number" id="totalTasks">0</div>
+                <div class="stat-label">全部</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="completedTasks">0</div>
+                <div class="stat-label">クリア</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="completionRate">0%</div>
+                <div class="stat-label">達成率</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ミッション -->
+    <div class="card">
+        <div class="mission-box">
+            <div class="mission-title">🎀 今日のミッション</div>
+            <div class="mission-text" id="missionText">
+                ミッションを決めよう！
+            </div>
+            <button class="mission-button" id="missionButton">
+                ミッションを選ぶ
+            </button>
+        </div>
+    </div>
+
+    <!-- 実績 -->
+    <div class="card">
+        <h2 class="section-title">🏆 がんばり実績</h2>
+        <div class="achievement-list" id="achievementList"></div>
+    </div>
+
+    <footer>
+        made with ♡ ふわふわ ToDo
+    </footer>
+
+</div>
+
+<!-- 特別演出 -->
+<div class="overlay" id="effectScreen">
+    <div class="popup">
+        <div class="popup-icon" id="effectIcon">🌸</div>
+        <h2 id="effectTitle">すごい！</h2>
+        <p id="effectMessage">よくがんばったね！</p>
+        <button class="close-button" id="effectClose">閉じる ♡</button>
+    </div>
+</div>
+
+<script>
+// ==============================
+// データの読み込み
+// ==============================
+
+function loadData(key, defaultValue) {
+    try {
+        const data = localStorage.getItem(key);
+        return data ? JSON.parse(data) : defaultValue;
+    } catch (error) {
+        return defaultValue;
+    }
+}
+
+let tasks = loadData("cuteTasks", []);
+let xp = loadData("cuteXP", 0);
+let achievements = loadData("cuteAchievements", []);
+
+// ==============================
+// データの保存
+// ==============================
+
+function saveData() {
+    try {
+        localStorage.setItem("cuteTasks", JSON.stringify(tasks));
+        localStorage.setItem("cuteXP", JSON.stringify(xp));
+        localStorage.setItem(
+            "cuteAchievements",
+            JSON.stringify(achievements)
+        );
+    } catch (error) {
+        console.log("保存できませんでした");
+    }
+}
+
+// ==============================
+// 効果音
+// ==============================
+
+let audioContext;
+
+function playSound(type = "clear") {
+    try {
+        audioContext = audioContext || new (
+            window.AudioContext || window.webkitAudioContext
+        )();
+
+        if (audioContext.state === "suspended") {
+            audioContext.resume();
+        }
+
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+
+        const now = audioContext.currentTime;
+
+        if (type === "clear") {
+            oscillator.type = "sine";
+            oscillator.frequency.setValueAtTime(660, now);
+            oscillator.frequency.setValueAtTime(880, now + 0.1);
+            oscillator.frequency.setValueAtTime(1100, now + 0.2);
+
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+            oscillator.start(now);
+            oscillator.stop(now + 0.45);
+
+        } else if (type === "level") {
+            oscillator.type = "triangle";
+            oscillator.frequency.setValueAtTime(523, now);
+            oscillator.frequency.setValueAtTime(659, now + 0.15);
+            oscillator.frequency.setValueAtTime(784, now + 0.3);
+            oscillator.frequency.setValueAtTime(1046, now + 0.45);
+
+            gain.gain.setValueAtTime(0.13, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+
+            oscillator.start(now);
+            oscillator.stop(now + 0.8);
+        }
+
+    } catch (error) {
+        console.log("音を再生できませんでした");
+    }
+}
+
+// ==============================
+// タスク追加
+// ==============================
+
+const taskInput = document.getElementById("taskInput");
+
+function addTask() {
+    const text = taskInput.value.trim();
+
+    if (text === "") {
+        return;
+    }
+
+    tasks.push({
+        id: Date.now() + Math.random(),
+        text: text,
+        completed: false,
+        rewarded: false
+    });
+
+    taskInput.value = "";
+    taskInput.focus();
+
+    saveData();
+    renderTasks();
+}
+
+document.getElementById("addButton").addEventListener("click", addTask);
+
+taskInput.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        addTask();
+    }
+});
+
+// ==============================
+// タスク表示
+// ==============================
+
+function renderTasks() {
+    const taskList = document.getElementById("taskList");
+    const emptyMessage = document.getElementById("emptyMessage");
+
+    taskList.innerHTML = "";
+
+    emptyMessage.style.display =
+        tasks.length === 0 ? "block" : "none";
+
+    tasks.forEach(function(task) {
+        const li = document.createElement("li");
+        li.className = "task-item";
+
+        if (task.completed) {
+            li.classList.add("completed");
+        }
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+        checkbox.setAttribute("aria-label", task.text + "を完了");
+
+        checkbox.addEventListener("change", function() {
+            toggleTask(task.id);
+        });
+
+        const span = document.createElement("span");
+        span.className = "task-text";
+        span.textContent = task.text;
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "削除";
+        deleteButton.setAttribute("aria-label", task.text + "を削除");
+
+        deleteButton.addEventListener("click", function() {
+            deleteTask(task.id);
+        });
+
+        li.appendChild(checkbox);
+        li.appendChild(span);
+        li.appendChild(deleteButton);
+
+        taskList.appendChild(li);
+    });
+
+    updateStats();
+    updateLevel();
+}
+
+// ==============================
+// タスク完了
+// ==============================
+
+function toggleTask(id) {
+    const task = tasks.find(function(t) {
+        return t.id === id;
+    });
+
+    if (!task) return;
+
+    const oldLevel = Math.floor(xp / 100) + 1;
+
+    task.completed = !task.completed;
+
+    if (task.completed && !task.rewarded) {
+        xp += 10;
+        task.rewarded = true;
+
+        playSound("clear");
+
+        document.getElementById("characterMessage").textContent =
+            "すごい！よくできました！ ♡";
+
+    } else if (!task.completed) {
+        document.getElementById("characterMessage").textContent =
+            "また挑戦してみよう！";
+    }
+
+    const newLevel = Math.floor(xp / 100) + 1;
+
+    saveData();
+    renderTasks();
+
+    const allDone = tasks.length > 0 &&
+        tasks.every(function(t) {
+            return t.completed;
+        });
+
+    checkAchievements(allDone);
+
+    if (newLevel > oldLevel) {
+        playSound("level");
+        showEffect(
+            "🎉",
+            "レベルアップ！",
+            "おめでとう！レベル " + newLevel + " になったよ！"
+        );
+    } else if (allDone) {
+        showEffect(
+            "🌈",
+            "ぜんぶクリア！",
+            "今日のタスクを全部終わらせたね！<br>本当にすごい！おつかれさま ♡"
+        );
+        playSound("level");
+    } else if (task.completed) {
+        showEffect(
+            "🌸",
+            "よくできました！",
+            "タスクをひとつクリア！<br>経験値を10ポイントゲット！"
+        );
+    }
+}
+
+// ==============================
+// タスク削除
+// ==============================
+
+function deleteTask(id) {
+    tasks = tasks.filter(function(task) {
+        return task.id !== id;
+    });
+
+    saveData();
+    renderTasks();
+}
+
+// ==============================
+// 統計表示
+// ==============================
+
+function updateStats() {
+    const total = tasks.length;
+
+    const completed = tasks.filter(function(task) {
+        return task.completed;
+    }).length;
+
+    const rate = total === 0
+        ? 0
+        : Math.round((completed / total) * 100);
+
+    document.getElementById("totalTasks").textContent = total;
+    document.getElementById("completedTasks").textContent = completed;
+    document.getElementById("completionRate").textContent = rate + "%";
+}
+
+// ==============================
+// レベル・経験値
+// ==============================
+
+function updateLevel() {
+    const level = Math.floor(xp / 100) + 1;
+    const currentXP = xp % 100;
+
+    document.getElementById("levelText").textContent =
+        "LEVEL " + level;
+
+    document.getElementById("xpText").textContent =
+        currentXP + " / 100 XP";
+
+    document.getElementById("xpFill").style.width =
+        currentXP + "%";
+
+    const character = document.getElementById("character");
+
+    if (level >= 10) {
+        character.textContent = "🐻‍❄️";
+    } else if (level >= 5) {
+        character.textContent = "🐱";
+    } else if (level >= 3) {
+        character.textContent = "🐼";
+    } else {
+        character.textContent = "🐰";
+    }
+}
+
+// ==============================
+// 実績
+// ==============================
+
+const achievementData = [
+    {
+        id: "first",
+        icon: "🌱",
+        name: "はじめの一歩",
+        description: "1個クリア"
+    },
+    {
+        id: "five",
+        icon: "🌷",
+        name: "がんばり屋さん",
+        description: "5個クリア"
+    },
+    {
+        id: "ten",
+        icon: "🌸",
+        name: "努力の天才",
+        description: "10個クリア"
+    },
+    {
+        id: "twenty",
+        icon: "👑",
+        name: "スーパーがんばり屋",
+        description: "20個クリア"
+    },
+    {
+        id: "level5",
+        icon: "⭐",
+        name: "レベル5到達",
+        description: "レベル5になる"
+    }
+];
+
+function renderAchievements() {
+    const area = document.getElementById("achievementList");
+    area.innerHTML = "";
+
+    achievementData.forEach(function(item) {
+        const unlocked = achievements.includes(item.id);
+
+        const div = document.createElement("div");
+        div.className = "achievement";
+
+        if (unlocked) {
+            div.classList.add("unlocked");
+        }
+
+        const icon = document.createElement("span");
+        icon.className = "achievement-icon";
+        icon.textContent = unlocked ? item.icon : "🔒";
+
+        const name = document.createElement("strong");
+        name.textContent = item.name;
+
+        const description = document.createElement("div");
+        description.textContent = item.description;
+
+        div.appendChild(icon);
+        div.appendChild(name);
+        div.appendChild(description);
+
+        area.appendChild(div);
+    });
+}
+
+function checkAchievements(suppressEffect = false) {
+    const completed = tasks.filter(function(task) {
+        return task.completed;
+    }).length;
+
+    const level = Math.floor(xp / 100) + 1;
+
+    const conditions = [
+        { id: "first", value: completed >= 1 },
+        { id: "five", value: completed >= 5 },
+        { id: "ten", value: completed >= 10 },
+        { id: "twenty", value: completed >= 20 },
+        { id: "level5", value: level >= 5 }
+    ];
+
+    conditions.forEach(function(condition) {
+        if (condition.value &&
+            !achievements.includes(condition.id)) {
+
+            achievements.push(condition.id);
+
+            if (!suppressEffect) {
+                const item = achievementData.find(function(a) {
+                    return a.id === condition.id;
+                });
+
+                showEffect(
+                    "🏆",
+                    "実績をゲット！",
+                    item.name + " を達成したよ！"
+                );
+            }
+        }
+    });
+
+    saveData();
+    renderAchievements();
+}
+
+// ==============================
+// ミッション
+// ==============================
+
+const missions = [
+    "タスクを1個クリアしよう！",
+    "タスクを3個クリアしよう！",
+    "新しいタスクを追加しよう！",
+    "今日のやることを整理しよう！",
+    "難しいタスクに挑戦しよう！",
+    "ひとつずつ確実に進めよう！"
+];
+
+document.getElementById("missionButton")
+    .addEventListener("click", function() {
+
+        const random = Math.floor(Math.random() * missions.length);
+
+        document.getElementById("missionText").textContent =
+            missions[random];
+
+        playSound("clear");
+    });
+
+// ==============================
+// 特別演出
+// ==============================
+
+function showEffect(icon, title, message) {
+    document.getElementById("effectIcon").textContent = icon;
+    document.getElementById("effectTitle").textContent = title;
+    document.getElementById("effectMessage").innerHTML = message;
+
+    document.getElementById("effectScreen").classList.add("show");
+}
+
+function closeEffect() {
+    document.getElementById("effectScreen").classList.remove("show");
+}
+
+document.getElementById("effectClose")
+    .addEventListener("click", closeEffect);
+
+document.getElementById("effectScreen")
+    .addEventListener("click", function(event) {
+        if (event.target === this) {
+            closeEffect();
+        }
+    });
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        closeEffect();
+    }
+});
+
+// ==============================
+// 最初の画面を表示
+// ==============================
+
+renderTasks();
+renderAchievements();
+checkAchievements();
+
+</script>
+
+</body>
+</html>
